@@ -49,6 +49,10 @@ export type DiscoveryResult = {
   stores: DiscoveryStore[];
   /** Matches across all pages, after every filter. */
   total: number;
+  /** How many of `total` are unclaimed directory rows (0338) — public-source
+   *  addresses nobody on Matjar runs. Stated apart from the stores so the
+   *  count never reads as "this many shops are open for business here". */
+  directory: number;
   page: number;
   pageCount: number;
 };
@@ -765,7 +769,7 @@ export async function getDiscoveryResults(
     markFavorites(withFacts),
   ]);
 
-  return { stores: withFacts, total, page, pageCount };
+  return { stores: withFacts, total, directory: unclaimedTotal, page, pageCount };
 }
 
 /** The part of a query builder the shared discovery constraints touch. */
@@ -776,7 +780,7 @@ type Scopable = {
 };
 
 function empty(page: number): DiscoveryResult {
-  return { stores: [], total: 0, page: Math.max(1, page), pageCount: 1 };
+  return { stores: [], total: 0, directory: 0, page: Math.max(1, page), pageCount: 1 };
 }
 
 /** Branch coordinates for the rendered page only — "near me" ranks a store by

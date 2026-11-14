@@ -1,4 +1,5 @@
-import { SearchX } from "lucide-react";
+import Link from "next/link";
+import { Package, SearchX } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import type { CategoryKey } from "@/lib/catalog";
@@ -20,6 +21,9 @@ import {
   getDiscoveryResults,
 } from "@/lib/data/discovery";
 import { getUsdLbpRate } from "@/lib/data/settings";
+import { searchOfferings } from "@/lib/data/search";
+import { ProductMiniCard } from "@/components/product-mini-card";
+import { KindHeading } from "@/components/search/kind-heading";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -68,11 +72,21 @@ export async function DiscoveryPage({
   /** Rendered above the filters — each route's own title block. */
   header?: React.ReactNode;
 }) {
-  const [coverage, result, lbpRate] = await Promise.all([
+  const [coverage, result, lbpRate, offerings] = await Promise.all([
     getDiscoveryCoverage(),
     getDiscoveryResults(query),
     getUsdLbpRate(),
+    // The field above says «متجر أو منتج». The store query cannot see a
+    // product, so the words are also put to the product search — otherwise a
+    // dish typed by name ends on "0 stores" while the dish is on sale.
+    query.q ? searchOfferings(query.q) : Promise.resolve([]),
   ]);
+  // The full results page for the same words, keeping the chosen region.
+  const fullSearchHref = (() => {
+    const sp = new URLSearchParams({ q: query.q });
+    if (query.region) sp.set("region", query.region);
+    return `/${lang}/search?${sp.toString()}`;
+  })();
 
   const filters = resolveFilters(pinned ? [pinned] : null, coverage);
   const facets = {
@@ -136,7 +150,16 @@ export async function DiscoveryPage({
 
       <section aria-labelledby="sec-results" className="mt-6">
         <h2 id="sec-results" className="text-sm text-muted-foreground">
-          <CountText forms={dict.explore.results} n={result.total} />
+          {/* Two numbers, not one sum: the stores that are on Matjar, and the
+              public-directory addresses nobody here runs. «2,108 متجر» told
+              the buyer two thousand shops were trading on the platform. */}
+          <CountText forms={dict.explore.results} n={result.total - result.directory} />
+          {result.directory > 0 && (
+            <>
+              {" · "}
+              <CountText forms={dict.discovery.directoryCount} n={result.directory} />
+            </>
+          )}
         </h2>
 
         <div className="mt-4">
@@ -156,28 +179,78 @@ export async function DiscoveryPage({
               lbpRate={lbpRate}
               term={query.q}
             />
+          ) : offerings.length > 0 ? (
+            // No shop by that name, but the words matched something on sale:
+            // say so in one line instead of the dead-end empty state.
+            <p className="rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-muted-foreground">
+              {dict.discovery.noStoresButOfferings}
+            </p>
           ) : (
             <EmptyState
               icon={SearchX}
-              title={dict.discovery.emptyTitle}
-              description={dict.discovery.emptyBody}
+              title={query.q ? dict.discovery.emptySearchTitle : dict.discovery.emptyTitle}
+              description={query.q ? dict.discovery.emptySearchBody : dict.discovery.emptyBody}
               // On a sector with no merchant at all, "clear the filters" would
               // reload the same empty page. The only honest way out is the rest
-              // of the marketplace.
+              // of the marketplace. A typed search goes to the full results
+              // page, which also searches listings and takes a "tell us what
+              // you were looking for" note.
               action={
                 sectorIsEmpty
                   ? { href: `/${lang}/explore`, label: dict.explore.title }
-                  : {
-                      href: discoveryHref(base, {
-                        ...clearedQuery(linkQuery),
-                        q: "",
-                      }),
-                      label: dict.discovery.clearAll,
-                    }
+                  : query.q
+                    ? { href: fullSearchHref, label: dict.discovery.searchEverywhere }
+                    : {
+                        href: discoveryHref(base, {
+                          ...clearedQuery(linkQuery),
+                          q: "",
+                        }),
+                        label: dict.discovery.clearAll,
+                      }
               }
             />
           )}
         </div>
+
+        {offerings.length > 0 && (
+          <section aria-labelledby="sec-offerings" className="mt-8">
+            <KindHeading
+              id="sec-offerings"
+              icon={Package}
+              label={dict.discovery.offeringsHeading}
+              desktopLabel={dict.discovery.offeringsHeading}
+              count={offerings.length}
+            />
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {offerings.map((p) => (
+                <ProductMiniCard
+                  key={p.id}
+                  lang={lang}
+                  id={p.id}
+                  name={p.name}
+                  nameEn={p.nameEn}
+                  price={p.price}
+                  discountPrice={p.discountPrice}
+                  imageUrl={p.imageUrl}
+                  storeName={p.storeName}
+                  lbpRate={lbpRate}
+                  offering={{
+                    itemKind: p.itemKind,
+                    category: p.category,
+                    durationMinutes: p.durationMinutes,
+                  }}
+                  copy={dict.offering}
+                />
+              ))}
+            </div>
+            <Link
+              href={fullSearchHref}
+              className="mt-4 inline-flex min-h-11 items-center text-sm font-bold text-primary hover:underline"
+            >
+              {dict.discovery.searchEverywhere}
+            </Link>
+          </section>
+        )}
 
         {result.pageCount > 1 && (
           <nav

@@ -39,7 +39,7 @@ export default async function OrderDetailPage({
   const { data } = await supabase
     .from("orders")
     .select(
-      "id, status, subtotal, discount, total, delivery_fee, fulfillment, address, phone, customer_note, custom_fields, created_at, customer_id, store_id, stores(name, phone, whatsapp), order_items(id, name, unit_price, quantity, product_id, products(item_kind))",
+      "id, status, subtotal, discount, total, delivery_fee, delivery_zone_id, fulfillment, address, phone, customer_note, custom_fields, created_at, customer_id, store_id, stores(name, phone, whatsapp), order_items(id, name, unit_price, quantity, product_id, products(item_kind))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -50,6 +50,7 @@ export default async function OrderDetailPage({
     subtotal: number;
     discount: number | null;
     delivery_fee: number | null;
+    delivery_zone_id: string | null;
     total: number;
     fulfillment: string;
     address: string | null;
@@ -105,6 +106,15 @@ export default async function OrderDetailPage({
     .select("amount, created_at")
     .eq("order_id", order.id)
     .eq("kind", "refund");
+  // A delivery order to a store with no published zones is saved with a zero
+  // fee and no zone: the shop settles the charge afterwards. While the order
+  // is still open the total is therefore not final, and is not called one.
+  const feePending =
+    order.fulfillment === "delivery" &&
+    order.delivery_zone_id == null &&
+    !(Number(order.delivery_fee) > 0) &&
+    !["completed", "cancelled", "rejected"].includes(order.status);
+
   const refunded = (refundRows ?? []).reduce(
     (sum, r) => sum + Number((r as { amount: number }).amount),
     0,
@@ -248,8 +258,14 @@ export default async function OrderDetailPage({
                 <Money value={Number(order.delivery_fee)} prefix="+" />
               </div>
             ) : null}
-            <div className="flex justify-between text-base font-extrabold">
-              <span>{t.total}</span>
+            {feePending && (
+              <div className="flex justify-between gap-3 text-muted-foreground">
+                <span>{t.deliveryFeeLabel}</span>
+                <span className="text-end">{dict.store.deliveryFeeByStore}</span>
+              </div>
+            )}
+            <div className="flex justify-between gap-3 text-base font-extrabold">
+              <span>{feePending ? dict.store.totalBeforeDelivery : t.total}</span>
               <Money value={order.total} className="text-primary" />
             </div>
             {refunded > 0 && (

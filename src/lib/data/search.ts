@@ -130,6 +130,20 @@ async function searchProducts(terms: string[]): Promise<ProductResult[]> {
   });
 }
 
+/** Products and services for a query typed OUTSIDE /search — the explore
+ *  field promises «متجر أو منتج» but its own query reads stores only, so a
+ *  dish or an item by name came back as "0 stores". Same reading of the words
+ *  (intent → terms) and the same RPC as the search page, capped for a rail. */
+export async function searchOfferings(
+  q: string,
+  limit = 8,
+): Promise<ProductResult[]> {
+  const term = q.trim();
+  if (term.length < 2) return [];
+  const hits = await searchProducts(productSearchTerms(parseSearchIntent(term)));
+  return hits.slice(0, limit);
+}
+
 /** Sunday-Market listings for each term (null = the section's latest, when
  *  the query was the section's own name), merged and capped. */
 async function searchListings(

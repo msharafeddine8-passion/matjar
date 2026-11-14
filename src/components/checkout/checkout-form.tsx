@@ -66,6 +66,9 @@ export type PlacedOrder = {
   /** What happened to a gift card applied at checkout (0310) — paid how much,
    *  or why it could not be applied. Absent when no card was entered. */
   giftCardNote?: string;
+  /** A delivery order to a store that publishes no fee: `total` then leaves
+   *  the delivery charge out, and the confirmation has to say so. */
+  deliveryFeePending?: boolean;
 };
 
 // min-h-11 is the 44px thumb minimum. These measured 42px at 390 — two pixels
@@ -201,6 +204,9 @@ export function CheckoutForm({
   const zone = selectedZone(store, choices);
   const options = fulfillmentOptions(store);
   const delivery = choices.fulfillment === "delivery";
+  // Delivery to a store that has published no zones: the fee is settled by the
+  // merchant after the order arrives, so no figure on this screen includes it.
+  const feePending = delivery && store.zones.length === 0;
   const redeemable = canRedeemLoyalty(store);
   const block = checkoutBlock(store, choices, lines, totals, labelOf);
   // Only the two minimums disable the button — they are standing conditions the
@@ -438,6 +444,7 @@ export function CheckoutForm({
         quantity: l.quantity,
       })),
       giftCardNote,
+      deliveryFeePending: feePending,
     });
   }
 
@@ -604,8 +611,11 @@ export function CheckoutForm({
             <span className="text-end">{dict.store.deliveryFeeByStore}</span>
           </div>
         )}
-        <div className="flex justify-between text-lg font-extrabold">
-          <span>{dict.store.total}</span>
+        <div className="flex justify-between gap-3 text-lg font-extrabold">
+          {/* With the fee unknown this is not what the customer will pay, so
+              it is not called «المجموع»: the same figure under the plain word
+              read as a final, delivered-to-the-door price. */}
+          <span>{feePending ? dict.store.totalBeforeDelivery : dict.store.total}</span>
           <Money value={totals.grandTotal} cents />
         </div>
         {lbpRate > 0 && (
@@ -614,6 +624,13 @@ export function CheckoutForm({
           </p>
         )}
       </div>
+
+      {feePending && (
+        <p className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-soft px-3 py-2.5 text-sm font-semibold text-warning">
+          <Truck aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+          {dict.store.deliveryFeePendingNote}
+        </p>
+      )}
 
       {showCodLine && (
         <p className="inline-flex items-center gap-1.5 rounded-lg bg-success-soft px-3 py-1.5 text-sm font-semibold text-success">

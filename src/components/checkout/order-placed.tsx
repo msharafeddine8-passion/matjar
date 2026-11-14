@@ -42,7 +42,7 @@ export function OrderPlaced({
   // same reason `total` does: the caller clears its cart on the line after
   // this component is handed the result, so anything derived from that cart
   // reads empty here. Frozen at placement, it cannot.
-  const { orderId, total, waUrl, lines, giftCardNote } = order;
+  const { orderId, total, waUrl, lines, giftCardNote, deliveryFeePending } = order;
   return (
     <div className="mt-6 rounded-2xl border border-success/30 bg-success-soft p-6 text-center">
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success-strong text-success-strong-foreground">
@@ -112,10 +112,18 @@ export function OrderPlaced({
         )}
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-sm text-muted-foreground">
-            {dict.store.total}
+            {deliveryFeePending ? dict.store.totalBeforeDelivery : dict.store.total}
           </span>
           <Money value={total} cents className="text-lg font-extrabold" />
         </div>
+        {/* The order is saved, but its price is not final yet: the shop adds
+            the delivery charge. Said here so the figure above is not read as
+            the amount to have ready at the door. */}
+        {deliveryFeePending && (
+          <p className="mt-2 border-t border-border pt-2 text-sm font-semibold text-warning">
+            {dict.store.deliveryFeePendingNote}
+          </p>
+        )}
         {/* A gift card applied at checkout is a PAYMENT on the order (0310):
             the total above stays the amount of record; this line says what
             the card paid and what is left, or why it was not applied. */}

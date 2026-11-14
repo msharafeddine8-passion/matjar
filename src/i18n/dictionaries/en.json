@@ -1519,6 +1519,17 @@
     "nextPage": "Next",
     "emptyTitle": "No stores match these filters",
     "emptyBody": "Clear a filter to widen the search.",
+    "emptySearchTitle": "Nothing found by that name",
+    "emptySearchBody": "No store or product here matches your search. Try another word, or search all of Matjar.",
+    "noStoresButOfferings": "No store by that name, but we found products and services that match.",
+    "offeringsHeading": "Products & services",
+    "searchEverywhere": "See all search results",
+    "directoryCount": {
+      "one": "plus {n} public directory listing",
+      "two": "plus {n} public directory listings",
+      "few": "plus {n} public directory listings",
+      "many": "plus {n} public directory listings"
+    },
     "alsoIn": "Also in this category",
     "storesCount": {
       "one": "1 store",
@@ -1675,6 +1686,8 @@
     "modifierNeeded": "Some items need options — open the item and choose before ordering.",
     "deliveryFeeLabel": "Delivery fee",
     "deliveryFeeByStore": "Set by the store",
+    "totalBeforeDelivery": "Total before delivery",
+    "deliveryFeePendingNote": "The delivery fee is not in this total. The store sets it and confirms the final amount with you before preparing the order.",
     "deliveryInstructions": "Delivery instructions (optional)",
     "deliveryInstructionsPlaceholder": "e.g. 2nd floor, call before arriving…",
     "changeFor": "I need change for",
@@ -4076,9 +4089,9 @@
     },
     "confirmMode": {
       "requestTitle": "A request — the time is not final yet",
-      "heldTitle": "Your time is held, awaiting confirmation",
-      "heldNote": "The slot is reserved for you and the place confirms the booking — you are notified the moment it does. Nothing is paid online.",
-      "heldNoteGuest": "The store will call you on your number to confirm. Nothing is paid online."
+      "heldTitle": "We hold this time once you send the request — the place then confirms",
+      "heldNote": "Once you send the request, this time is held for you until the place confirms or declines — we notify you either way. No online payment.",
+      "heldNoteGuest": "Once you send the request, the store calls your number to confirm. The booking is not confirmed before that call. No online payment."
     },
     "cancelPolicy": {
       "anytime": "You can cancel this booking at any time, free of charge.",
