@@ -200,6 +200,9 @@ export function StoreProductsSection({
                 sections={store.sections.map((x) => ({ id: x.id, name: x.name }))}
                 items={menuOrderItems(goods)}
                 t={menuOrderStrings(dict)}
+                delivery={store.acceptsDelivery !== false}
+                pickup={store.acceptsPickup !== false}
+                account={viewer}
               />
             </div>
           ) : surface === "order" && checkout ? (

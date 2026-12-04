@@ -20,6 +20,8 @@ import { MessageCircle, Minus, Pencil, Plus, Search, ShoppingBasket, Trash2, X }
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { formatUsd } from "@/lib/currency";
 import { cartKey, notifyCartChange } from "@/lib/store-cart";
+import type { CheckoutViewer } from "@/lib/checkout";
+import { createClient } from "@/lib/supabase/client";
 import { waLink } from "@/lib/whatsapp";
 import {
   GRAM_STEP,
@@ -83,6 +85,13 @@ export type MenuOrderStrings = {
   namePh: string;
   address: string;
   addressPh: string;
+  howGet: string;
+  howGetLabel: string;
+  delivery: string;
+  pickup: string;
+  addressNeeded: string;
+  phoneNote: string;
+  savedAddress: string;
   send: string;
   sendShort: string;
   weightNote: string;
@@ -114,6 +123,9 @@ export function MenuOrder({
   sections,
   items,
   t,
+  delivery = true,
+  pickup = true,
+  account,
 }: {
   storeId: string;
   storeName: string;
@@ -121,6 +133,11 @@ export function MenuOrder({
   sections: { id: string; name: string }[];
   items: MenuOrderItem[];
   t: MenuOrderStrings;
+  /** What the store offers (stores.accepts_delivery / accepts_pickup). */
+  delivery?: boolean;
+  pickup?: boolean;
+  /** The signed-in customer's saved addresses, to fill the form for them. */
+  account?: CheckoutViewer;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const words = useMemo(
@@ -160,7 +177,15 @@ export function MenuOrder({
   // ---------- basket (persisted; written from the event, never an effect) ----------
   const key = basketKey(storeId);
   const [basket, setBasket] = useState<MenuBasket>({});
-  const [who, setWho] = useState({ name: "", address: "" });
+  type Mode = "delivery" | "pickup";
+  const onlyMode: Mode | null = delivery && !pickup ? "delivery" : pickup && !delivery ? "pickup" : null;
+  const [who, setWho] = useState<{ name: string; address: string; mode: Mode }>({
+    name: "",
+    address: "",
+    mode: delivery ? "delivery" : "pickup",
+  });
+  const mode: Mode = onlyMode ?? who.mode;
+  const addressRef = useRef<HTMLInputElement>(null);
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try {
@@ -168,12 +193,17 @@ export function MenuOrder({
       // An item the shop has since removed cannot stay in the basket.
       setBasket(Object.fromEntries(Object.entries(raw).filter(([id]) => byId.has(id))));
       const w = JSON.parse(localStorage.getItem(`${key}-who`) ?? "{}");
-      if (w && typeof w === "object") {
-        setWho({
-          name: typeof w.name === "string" ? w.name.slice(0, 80) : "",
-          address: typeof w.address === "string" ? w.address.slice(0, 200) : "",
-        });
-      }
+      const saved = w && typeof w === "object" ? w : {};
+      // What they typed here before wins; a signed-in customer's default
+      // address from their Matjar account fills an empty box.
+      setWho((cur) => ({
+        name: typeof saved.name === "string" ? saved.name.slice(0, 80) : cur.name,
+        address:
+          typeof saved.address === "string" && saved.address.trim()
+            ? saved.address.slice(0, 200)
+            : account?.defaultAddress?.slice(0, 200) || cur.address,
+        mode: saved.mode === "pickup" || saved.mode === "delivery" ? saved.mode : cur.mode,
+      }));
       // A menu page has no store cart: whatever an older visit left in it
       // (and its notes) cannot be seen or emptied here, and would hide the
       // page's own bars forever — let it go.
@@ -182,7 +212,29 @@ export function MenuOrder({
     } catch {
       /* ignore corrupt storage */
     }
-  }, [key, byId, storeId]);
+  }, [key, byId, storeId, account?.defaultAddress]);
+
+  // The name on their Matjar account, for a signed-in customer who has not
+  // typed one here. Read in the browser: the page itself is cached for all.
+  useEffect(() => {
+    if (!account?.loggedIn) return;
+    let gone = false;
+    (async () => {
+      try {
+        const sb = createClient();
+        const { data: u } = await sb.auth.getUser();
+        if (!u.user || gone) return;
+        const { data } = await sb.from("profiles").select("full_name").eq("id", u.user.id).maybeSingle();
+        const full = (data?.full_name as string | null)?.trim();
+        if (full && !gone) setWho((cur) => (cur.name.trim() ? cur : { ...cur, name: full.slice(0, 80) }));
+      } catch {
+        /* the form still works without it */
+      }
+    })();
+    return () => {
+      gone = true;
+    };
+  }, [account?.loggedIn]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Tell the store page's sticky «اطلب الآن» the basket changed, so the two
@@ -218,7 +270,7 @@ export function MenuOrder({
       /* ignore */
     }
   }
-  function writeWho(next: { name: string; address: string }) {
+  function writeWho(next: typeof who) {
     setWho(next);
     try {
       localStorage.setItem(`${key}-who`, JSON.stringify(next));
@@ -241,6 +293,14 @@ export function MenuOrder({
     [words],
   );
 
+  // A delivery needs somewhere to deliver to: until it is typed, «send» shows
+  // the address box instead of opening WhatsApp.
+  const needAddress = mode === "delivery" && !who.address.trim();
+  const askAddress = () => {
+    setBasketOpen(true);
+    window.setTimeout(() => addressRef.current?.focus(), 350);
+  };
+
   const waUrl = lines.length
     ? waLink(
         whatsapp,
@@ -257,7 +317,8 @@ export function MenuOrder({
           total: money(total),
           approxNote: hasWeighed ? t.weightNote : null,
           name: { label: t.name, value: who.name },
-          address: { label: t.address, value: who.address },
+          mode: { label: t.howGetLabel, value: mode === "delivery" ? t.delivery : t.pickup },
+          address: { label: t.address, value: mode === "delivery" ? who.address : "" },
         }),
       )
     : null;
@@ -685,6 +746,12 @@ export function MenuOrder({
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => {
+                  if (needAddress) {
+                    e.preventDefault();
+                    askAddress();
+                  }
+                }}
                 style={{ background: WA_GREEN, boxShadow: `0 8px 18px -10px ${WA_GREEN}` }}
                 className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-extrabold text-white transition-transform active:scale-95"
               >
@@ -879,7 +946,14 @@ export function MenuOrder({
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              style={{ background: WA_GREEN }}
+              aria-disabled={needAddress || undefined}
+              onClick={(e) => {
+                if (needAddress) {
+                  e.preventDefault();
+                  addressRef.current?.focus();
+                }
+              }}
+              style={{ background: WA_GREEN, opacity: needAddress ? 0.55 : 1 }}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-xl font-extrabold text-white"
             >
               <MessageCircle className="h-5 w-5" />
@@ -942,6 +1016,24 @@ export function MenuOrder({
           {t.clearAll}
         </button>
         <div className="mt-4 space-y-3">
+          {!onlyMode && (
+            <fieldset>
+              <legend className="mb-2 text-sm font-bold">{t.howGet}</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(["delivery", "pickup"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={mode === m}
+                    onClick={() => writeWho({ ...who, mode: m })}
+                    className={`${s.preset} ${mode === m ? s.presetOn : "border-border bg-surface"} min-h-11 rounded-xl border text-sm font-extrabold`}
+                  >
+                    {m === "delivery" ? t.delivery : t.pickup}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
           <label className="block">
             <span className="mb-1 block text-sm font-bold">{t.name}</span>
             <input
@@ -954,9 +1046,16 @@ export function MenuOrder({
               className="h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
             />
           </label>
+          {mode === "delivery" && (
           <label className="block">
-            <span className="mb-1 block text-sm font-bold">{t.address}</span>
+            <span className="mb-1 block text-sm font-bold">
+              {t.address} <span className="text-primary" aria-hidden="true">*</span>
+            </span>
             <input
+              ref={addressRef}
+              required
+              aria-invalid={needAddress || undefined}
+              aria-describedby={needAddress ? "menu-address-need" : undefined}
               value={who.address}
               maxLength={200}
               autoComplete="street-address"
@@ -965,7 +1064,32 @@ export function MenuOrder({
               placeholder={t.addressPh}
               className="h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
             />
+            {needAddress && (
+              <span id="menu-address-need" className="mt-1 block text-xs font-bold text-primary">
+                {t.addressNeeded}
+              </span>
+            )}
           </label>
+          )}
+          {mode === "delivery" && (account?.savedAddresses.length ?? 0) > 0 && (
+            <div>
+              <p className="mb-1.5 text-xs font-bold text-muted-foreground">{t.savedAddress}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {account!.savedAddresses.map((a) => (
+                  <button
+                    key={a.value}
+                    type="button"
+                    aria-pressed={who.address === a.value}
+                    onClick={() => writeWho({ ...who, address: a.value.slice(0, 200) })}
+                    className={`${who.address === a.value ? s.chipActive : "bg-surface-muted"} max-w-full truncate rounded-full px-3 py-1.5 text-xs font-bold`}
+                  >
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">{t.phoneNote}</p>
         </div>
         </div>
       </BottomSheet>

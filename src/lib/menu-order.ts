@@ -91,6 +91,8 @@ export function buildMenuMessage(opts: {
   total: string;
   approxNote?: string | null;
   name?: { label: string; value: string } | null;
+  /** Delivery or pickup, as the customer chose it. */
+  mode?: { label: string; value: string } | null;
   address?: { label: string; value: string } | null;
 }): string {
   const out = [`${opts.greeting} ${opts.storeName}`, ""];
@@ -103,8 +105,10 @@ export function buildMenuMessage(opts: {
   if (opts.approxNote) out.push(opts.approxNote);
   const who = opts.name?.value.trim();
   const where = opts.address?.value.trim();
-  if (who || where) out.push("");
+  const how = opts.mode?.value.trim();
+  if (who || where || how) out.push("");
   if (who) out.push(`${opts.name!.label}: ${who}`);
+  if (how) out.push(`${opts.mode!.label}: ${how}`);
   if (where) out.push(`${opts.address!.label}: ${where}`);
   return out.join("\n");
 }

@@ -83,3 +83,19 @@ describe("menu helpers", () => {
     expect(countLabel(17, "{n} صنف", "{n} أصناف")).toBe("17 صنف");
   });
 });
+
+describe("menu message delivery line", () => {
+  it("says how the order is collected, before the address", () => {
+    const msg = buildMenuMessage({
+      greeting: "مرحبا، بدّي اطلب من",
+      storeName: "Let's meat",
+      lines: [{ name: "مفرومة", amount: "نص كيلو", price: "$8.00" }],
+      totalLabel: "المجموع",
+      total: "$8.00",
+      name: { label: "الاسم", value: "سامر" },
+      mode: { label: "الاستلام", value: "توصيل" },
+      address: { label: "العنوان", value: "طرابلس، الضم والفرز" },
+    });
+    expect(msg.endsWith("الاسم: سامر\nالاستلام: توصيل\nالعنوان: طرابلس، الضم والفرز")).toBe(true);
+  });
+});
