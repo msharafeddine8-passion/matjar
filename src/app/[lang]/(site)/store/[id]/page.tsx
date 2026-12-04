@@ -984,6 +984,7 @@ export default async function StorePage({
         style={style}
         initialBrand={initialBrand}
         layout={catalogLayout}
+        waOrder={pageKind === "menu"}
       />
     ),
 

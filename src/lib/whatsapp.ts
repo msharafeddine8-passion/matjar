@@ -22,7 +22,9 @@ export function waLink(phone: string, text: string): string {
   return waUrl(n, text);
 }
 
-export type WaLine = { name: string; qty: number; lineTotal: string };
+/** `note`: what the shopper typed on this line (a digital menu's «ناعمة، بلا
+ *  دهن») — printed under the line so the merchant reads it with the item. */
+export type WaLine = { name: string; qty: number; lineTotal: string; note?: string | null };
 
 /** Compose an order message: greeting + store, line items, total, optional address. */
 export function buildOrderMessage(opts: {
@@ -36,6 +38,8 @@ export function buildOrderMessage(opts: {
   const parts = [`${opts.greeting} ${opts.storeName}`, ""];
   for (const l of opts.lines) {
     parts.push(`• ${l.name} ×${l.qty} — ${l.lineTotal}`);
+    const note = l.note?.trim();
+    if (note) parts.push(`   ↳ ${note}`);
   }
   parts.push("", `${opts.totalLabel}: ${opts.total}`);
   if (opts.address) parts.push(opts.address);

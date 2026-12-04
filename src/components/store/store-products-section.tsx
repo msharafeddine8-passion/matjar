@@ -52,6 +52,7 @@ export function StoreProductsSection({
   style,
   initialBrand = null,
   layout = null,
+  waOrder = false,
 }: {
   sectionTitle: string;
   store: StoreView;
@@ -79,6 +80,8 @@ export function StoreProductsSection({
   initialBrand?: string | null;
   // Theme-resolved product presentation (merchant's own pick already applied).
   layout?: "grid" | "menu" | "showcase" | null;
+  /** A digital menu that takes its orders on WhatsApp (see StoreProducts). */
+  waOrder?: boolean;
 }) {
   // A store may both book services and sell goods (a vet clinic selling pet
   // food, a salon selling hair products). Items carry an explicit kind, so the
@@ -190,6 +193,7 @@ export function StoreProductsSection({
               isBooking={false}
               checkout={checkout}
               viewer={viewer}
+              waOrder={waOrder}
               layout={layout ?? store.storefrontLayout}
               lbpRate={lbpRate}
               priceLbpRate={store.pricesInLbp ? lbpRate : 0}

@@ -56,3 +56,20 @@ describe("buildOrderMessage", () => {
     expect(msg.endsWith("Total: $0")).toBe(true);
   });
 });
+
+describe("buildOrderMessage line notes", () => {
+  it("prints a line's note under it and skips blank notes", () => {
+    const msg = buildOrderMessage({
+      greeting: "مرحبا، بدّي اطلب من",
+      storeName: "Let's meat",
+      lines: [
+        { name: "مفرومة", qty: 2, lineTotal: "$32.00", note: "  ناعمة بلا دهن " },
+        { name: "كفتة", qty: 1, lineTotal: "$15.00", note: "   " },
+      ],
+      totalLabel: "المجموع",
+      total: "$47.00",
+    });
+    expect(msg).toContain("• مفرومة ×2 — $32.00\n   ↳ ناعمة بلا دهن\n• كفتة");
+    expect(msg.match(/↳/g)?.length).toBe(1);
+  });
+});
