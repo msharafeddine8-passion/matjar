@@ -35,7 +35,7 @@ type VariantRow = {
 // the revoke that was applied ahead of its deploy and took the reviews block
 // off every store page, running the other way round.
 const PRODUCT_COLUMNS =
-  "id, name, name_en, brand, description_en, price, discount_price, image_url, attributes, flash_price, flash_start, flash_end, stock, section_id, item_kind, booking_allocation_mode, duration_minutes, buffer_minutes, capacity_per_slot, is_bundle, sold_by, unit_measure, unit_amount";
+  "id, name, name_en, brand, description, description_en, price, discount_price, image_url, attributes, flash_price, flash_start, flash_end, stock, section_id, item_kind, booking_allocation_mode, duration_minutes, buffer_minutes, capacity_per_slot, is_bundle, sold_by, unit_measure, unit_amount";
 
 // The public store view: the store row + its active catalogue + sections. This
 // is the heaviest, most-visited public read on the site (the store page is the
@@ -111,6 +111,8 @@ export type StoreView = {
     name: string;
     nameEn?: string | null;
     brand?: string | null;
+    /** The merchant's short line under the name («٤ قطع»). Read by the menu surface. */
+    description?: string | null;
     descriptionEn?: string | null;
     price: number;
     discountPrice?: number | null;
@@ -405,6 +407,7 @@ async function fetchStoreView(
       name: p.name as string,
       nameEn: (p.name_en as string | null) ?? null,
       brand: (p.brand as string | null) ?? null,
+      description: (p.description as string | null) ?? null,
       descriptionEn: (p.description_en as string | null) ?? null,
       price: Number(p.price),
       discountPrice: p.discount_price != null ? Number(p.discount_price) : null,

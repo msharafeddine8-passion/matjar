@@ -140,12 +140,7 @@ export function StoreProducts({
   layout = null,
   initialBrand = null,
   hours = null,
-  waOrder = false,
 }: {
-  /** A digital menu (page_kind 'menu') that takes its orders on WhatsApp:
-   *  every line in the basket gets its own note, and the basket is SENT to
-   *  the merchant's WhatsApp instead of going through the checkout form. */
-  waOrder?: boolean;
   lang: Locale;
   dict: Pick<Dictionary, "common" | "offering"> & CheckoutDict;
   category: CategoryKey;
@@ -211,45 +206,6 @@ export function StoreProducts({
     // there is something in it, so it never stacks on the cart bar.
     notifyCartChange(storeId);
   }, [cart, cartKey, storeId]);
-
-  // Per-line notes (waOrder only): «ناعمة، بلا دهن». Kept beside the cart, not
-  // inside it — the cart's id -> quantity shape is read by the product page and
-  // the sticky bar too — and persisted the same way so a refresh keeps them.
-  const notesKey = `matjar-notes-${storeId}`;
-  const [notes, setNotes] = useState<Record<string, string>>({});
-  /* eslint-disable react-hooks/set-state-in-effect */
-  useEffect(() => {
-    if (!waOrder) return;
-    try {
-      const saved = JSON.parse(localStorage.getItem(notesKey) ?? "{}");
-      if (saved && typeof saved === "object") {
-        const clean: Record<string, string> = {};
-        for (const [k, v] of Object.entries(saved)) {
-          if (typeof v === "string") clean[k] = v.slice(0, 200);
-        }
-        setNotes(clean);
-      }
-    } catch {
-      /* ignore corrupt storage */
-    }
-  }, [notesKey, waOrder]);
-  /* eslint-enable react-hooks/set-state-in-effect */
-  // Written from the event that changed them, not from an effect: a save
-  // effect runs on mount with the empty initial state and wiped the stored
-  // notes before the load above landed (seen on a reload, 2026-12-04).
-  function updateNotes(change: (n: Record<string, string>) => Record<string, string>) {
-    setNotes((prev) => {
-      const next = change(prev);
-      try {
-        const kept = Object.fromEntries(Object.entries(next).filter(([, v]) => v.trim()));
-        if (Object.keys(kept).length) localStorage.setItem(notesKey, JSON.stringify(kept));
-        else localStorage.removeItem(notesKey);
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  }
 
   const [checkingOut, setCheckingOut] = useState(false);
   // The checkout form renders inline, under the whole product list. On a phone
@@ -336,14 +292,6 @@ export function StoreProducts({
       else next[id] = clamped;
       return next;
     });
-    // A line taken out of the basket takes its note with it.
-    if (waOrder && clamped <= 0 && notes[id]) {
-      updateNotes((n) => {
-        const rest = { ...n };
-        delete rest[id];
-        return rest;
-      });
-    }
   }
 
   const items = products.filter((p) => (cart[p.id] ?? 0) > 0);
@@ -383,7 +331,6 @@ export function StoreProducts({
               name: p.name,
               qty: cart[p.id],
               lineTotal: formatUsd(effectivePrice(p) * cart[p.id]),
-              note: waOrder ? (notes[p.id] ?? null) : null,
             })),
             totalLabel: dict.store.total,
             total: formatUsd(total),
@@ -428,29 +375,6 @@ export function StoreProducts({
           }
         />
       </div>
-    );
-  }
-
-  // The per-line note of a WhatsApp menu: shown once the item is in the basket,
-  // so a menu of eighty rows is not eighty empty boxes. Not a component on
-  // purpose — declared inside this render it would remount on every keystroke
-  // and drop the caret.
-  function noteField(p: Product, qty: number) {
-    if (!waOrder || qty <= 0) return null;
-    return (
-      <input
-        type="text"
-        dir="auto"
-        maxLength={200}
-        value={notes[p.id] ?? ""}
-        onChange={(e) => {
-          const v = e.target.value;
-          updateNotes((n) => ({ ...n, [p.id]: v }));
-        }}
-        aria-label={`${dict.store.lineNoteLabel} — ${localized(p.name, p.nameEn, lang)}`}
-        placeholder={dict.store.lineNotePlaceholder}
-        className="relative z-[1] mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
-      />
     );
   }
 
@@ -506,7 +430,6 @@ export function StoreProducts({
                     {lowStockOf(p)}
                   </p>
                 )}
-                {noteField(p, qty)}
                 {/* z-[1] keeps the action above the stretched link; min-h-11
                     because these measured 102 × 36 at 390 and are the single
                     most-tapped control on a storefront. */}
@@ -551,7 +474,7 @@ export function StoreProducts({
           return (
             <div
               key={p.id}
-              className={`sf-card flex ${waOrder ? "flex-wrap" : ""} items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md`}
+              className="sf-card flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
             >
               <Card p={p} />
               <div className="min-w-0 flex-1">
@@ -613,9 +536,6 @@ export function StoreProducts({
                 >
                   {addLabel}
                 </button>
-              )}
-              {waOrder && qty > 0 && (
-                <div className="-mt-2 basis-full">{noteField(p, qty)}</div>
               )}
             </div>
           );
@@ -756,17 +676,6 @@ export function StoreProducts({
                 className="animate-pop block text-lg font-extrabold"
               />
             </button>
-            {waOrder && waUrl ? (
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${buttonVariants({ variant: "whatsapp" })} min-h-11 shrink-0 whitespace-nowrap font-bold`}
-              >
-                <MessageCircle className="h-4 w-4 shrink-0" />
-                {dict.store.sendOnWhatsapp}
-              </a>
-            ) : (
             <div className="flex shrink-0 items-center gap-2">
               {waUrl && (
                 <a
@@ -799,7 +708,6 @@ export function StoreProducts({
                 <Money value={total} />
               </button>
             </div>
-            )}
           </div>
             )}
           </>
@@ -814,13 +722,8 @@ export function StoreProducts({
         lines={items.map((p) => ({ product: p, qty: cart[p.id] }))}
         total={total}
         onSetQty={setQty}
-        checkoutLabel={waOrder && waUrl ? dict.store.sendOnWhatsapp : undefined}
         onCheckout={() => {
           setCartOpen(false);
-          if (waOrder && waUrl) {
-            window.open(waUrl, "_blank", "noopener,noreferrer");
-            return;
-          }
           startCheckout();
         }}
       />

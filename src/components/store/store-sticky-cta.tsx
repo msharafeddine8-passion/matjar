@@ -3,6 +3,15 @@
 import { useEffect, useState } from "react";
 import { ChevronUp, Phone } from "lucide-react";
 import { CART_EVENT, cartCount, cartKey, readCart } from "@/lib/store-cart";
+import { basketKey, parseBasket } from "@/lib/menu-order";
+
+function safeGet(k: string): string | null {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+}
 
 // The store's primary action, kept under the thumb.
 //
@@ -82,12 +91,18 @@ export function StoreStickyCta({
 
   useEffect(() => {
     if (!storeId) return;
-    const sync = () => setHasCart(cartCount(readCart(storeId)) > 0);
+    // The WhatsApp menu keeps its own basket (lib/menu-order.ts); either one
+    // being non-empty means the basket bar owns the bottom of the screen.
+    const sync = () =>
+      setHasCart(
+        cartCount(readCart(storeId)) > 0 ||
+          Object.keys(parseBasket(safeGet(basketKey(storeId)))).length > 0,
+      );
     // localStorage exists only after mount — reading it here, once, is the
     // documented way to avoid an SSR/hydration mismatch.
     sync();
     const onStorage = (e: StorageEvent) => {
-      if (e.key === null || e.key === cartKey(storeId)) sync();
+      if (e.key === null || e.key === cartKey(storeId) || e.key === basketKey(storeId)) sync();
     };
     window.addEventListener(CART_EVENT, sync);
     window.addEventListener("storage", onStorage);

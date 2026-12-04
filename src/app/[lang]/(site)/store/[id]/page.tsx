@@ -1268,7 +1268,9 @@ export default async function StorePage({
                 )}
                 {/* A showcase store takes no order: say so once, and put the
                     ways to reach it where the cart would have been. */}
-                {key === "header" && pageKind && !experience.showcase && !unclaimed && (
+                {/* A WhatsApp menu keeps the header's own call / WhatsApp icons and
+                    spends this screen on its sections instead (menu-order.tsx). */}
+                {key === "header" && pageKind && pageKind !== "menu" && !experience.showcase && !unclaimed && (
                   <div className="mt-4">
                     <StoreContactActions
                       whatsapp={store.whatsapp}
@@ -1311,7 +1313,7 @@ export default async function StorePage({
                   heading the tab chip promises; outside and immediately before
                   it keeps the chip landing on the catalogue while the buyer
                   still reads the payment line on the way down. */}
-              {key === "catalog" && paymentNote}
+              {key === "catalog" && pageKind !== "menu" && paymentNote}
               <div
                 id={`sec-${key}`}
                 className="scroll-mt-[calc(var(--m-header-h)+var(--m-sectiontabs-h)+env(safe-area-inset-top))] lg:scroll-mt-20"

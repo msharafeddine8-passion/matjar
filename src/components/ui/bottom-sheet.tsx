@@ -23,6 +23,7 @@ export function BottomSheet({
   closeLabel,
   children,
   footer,
+  desktop = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -34,6 +35,9 @@ export function BottomSheet({
   children: React.ReactNode;
   /** Sticky action row — "apply", "clear", etc. */
   footer?: React.ReactNode;
+  /** Also show on wide screens, as a centred dialog. Off by default: most
+   *  sheets have a desktop surface of their own and hide this one there. */
+  desktop?: boolean;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreTo = useRef<HTMLElement | null>(null);
@@ -82,7 +86,7 @@ export function BottomSheet({
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] lg:hidden">
+    <div className={`fixed inset-0 z-[100] ${desktop ? "" : "lg:hidden"}`}>
       {/* Backdrop press-to-close is a pointer redundancy for Esc and the X
           button, so it is hidden from AT (aria-hidden) and pulled out of the
           tab order (tabIndex -1) — a screen-reader user was hearing the sheet
@@ -100,13 +104,17 @@ export function BottomSheet({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="animate-sheet absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-3xl border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-xl outline-none"
+        className={`animate-sheet absolute inset-x-0 bottom-0 flex max-h-[85vh] max-h-[85dvh] flex-col rounded-t-3xl border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-xl outline-none ${
+          desktop
+            ? "lg:inset-x-auto lg:bottom-auto lg:left-1/2 lg:top-1/2 lg:w-[34rem] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-3xl lg:border"
+            : ""
+        }`}
       >
         {/* Drag handle: purely a signal that this surface came from the bottom
             and goes back there. Decorative, so hidden from the a11y tree. */}
         <span
           aria-hidden
-          className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-border"
+          className={`mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-border ${desktop ? "lg:hidden" : ""}`}
         />
 
         <div className="flex shrink-0 items-center justify-between gap-3 px-4 py-3">

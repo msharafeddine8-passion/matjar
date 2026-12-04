@@ -32,7 +32,6 @@ export function CartSheet<T extends Line>({
   total,
   onSetQty,
   onCheckout,
-  checkoutLabel,
 }: {
   open: boolean;
   onClose: () => void;
@@ -44,8 +43,6 @@ export function CartSheet<T extends Line>({
   total: number;
   onSetQty: (id: string, qty: number) => void;
   onCheckout: () => void;
-  /** Overrides «أكمل الطلب» — a WhatsApp-only menu sends instead of checking out. */
-  checkoutLabel?: string;
 }) {
   return (
     <BottomSheet
@@ -59,7 +56,7 @@ export function CartSheet<T extends Line>({
           onClick={onCheckout}
           className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-bold text-primary-foreground"
         >
-          {checkoutLabel ?? dict.store.checkout} · {formatUsd(total)}
+          {dict.store.checkout} · {formatUsd(total)}
         </button>
       }
     >

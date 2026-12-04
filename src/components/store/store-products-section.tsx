@@ -30,6 +30,8 @@ import type { DoctorView } from "@/components/store/store-doctors";
 import { BookingPanel } from "@/components/store/lazy-engines";
 import { Money } from "@/components/ui/money";
 import { dictSlice } from "@/lib/dict-slice";
+import { MenuOrder } from "@/components/store/menu-order";
+import { menuOrderItems, menuOrderStrings } from "@/lib/menu-order-view";
 
 export function StoreProductsSection({
   sectionTitle,
@@ -112,6 +114,10 @@ export function StoreProductsSection({
   // perfume, live today): the goods cart below IS the section. Drawing «no
   // services» above it was a placeholder over real content — the heading and
   // the empty box are skipped, the cart keeps its own heading.
+  // A digital menu that orders on WhatsApp (page_kind menu) gets its own
+  // surface: sections first, weights, a note per item. See menu-order.tsx.
+  const menuMode =
+    waOrder && surface === "order" && checkout != null && !!store.whatsapp && goods.length > 0;
   const primaryEmptyButGoods =
     store.isReal && primary.length === 0 && showGoodsSection;
 
@@ -139,7 +145,7 @@ export function StoreProductsSection({
       {!primaryEmptyButGoods && (
         <h2
           id="offerings"
-          className="mb-4 mt-10 scroll-mt-[calc(var(--m-header-h)+var(--m-sectiontabs-h)+env(safe-area-inset-top))] text-xl font-bold lg:scroll-mt-20"
+          className={menuMode ? "sr-only" : "mb-4 mt-10 scroll-mt-[calc(var(--m-header-h)+var(--m-sectiontabs-h)+env(safe-area-inset-top))] text-xl font-bold lg:scroll-mt-20"}
         >
           {sectionTitle}
         </h2>
@@ -185,6 +191,17 @@ export function StoreProductsSection({
                   options: p.priceOptions,
                 }))}
             />
+          ) : menuMode ? (
+            <div className="mt-8">
+              <MenuOrder
+                storeId={id}
+                storeName={store.name}
+                whatsapp={store.whatsapp as string}
+                sections={store.sections.map((x) => ({ id: x.id, name: x.name }))}
+                items={menuOrderItems(goods)}
+                t={menuOrderStrings(dict)}
+              />
+            </div>
           ) : surface === "order" && checkout ? (
             <StoreProducts
               lang={lang}
@@ -193,7 +210,6 @@ export function StoreProductsSection({
               isBooking={false}
               checkout={checkout}
               viewer={viewer}
-              waOrder={waOrder}
               layout={layout ?? store.storefrontLayout}
               lbpRate={lbpRate}
               priceLbpRate={store.pricesInLbp ? lbpRate : 0}

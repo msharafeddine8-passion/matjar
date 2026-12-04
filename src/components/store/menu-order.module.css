@@ -1,0 +1,247 @@
+/* The WhatsApp menu (menu-order.tsx). CSS 3D only — no WebGL — like the home
+   page's depth (components/home). Every motion here stands down under
+   prefers-reduced-motion, and nothing a customer must SEE depends on it. */
+
+/* ===== Gateway: the sections as 3D tiles ===== */
+.title {
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  /* An extruded headline: the stacked shadows are the depth, in the store's
+     own colour, so a red butcher reads red and a green grocer green. */
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--primary) 70%, black),
+    0 2px 0 color-mix(in srgb, var(--primary) 62%, black),
+    0 3px 0 color-mix(in srgb, var(--primary) 54%, black),
+    0 4px 0 color-mix(in srgb, var(--primary) 46%, black),
+    0 10px 18px color-mix(in srgb, var(--primary) 30%, transparent);
+  color: var(--primary);
+}
+
+.gateway {
+  perspective: 900px;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 1.25rem;
+  padding: 0.75rem 0.75rem 0.85rem;
+  text-align: start;
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%),
+    var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border));
+  box-shadow:
+    0 1px 0 color-mix(in srgb, white 60%, transparent) inset,
+    0 10px 24px -14px color-mix(in srgb, var(--primary) 55%, transparent);
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+  /* backwards, not both: a forwards fill would pin transform: none and
+     swallow the :hover / :active tilt below. */
+  animation: tileIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 55ms);
+  -webkit-tap-highlight-color: transparent;
+}
+.tile:active {
+  transform: rotateX(8deg) scale(0.97);
+}
+@media (hover: hover) {
+  .tile:hover {
+    transform: rotateX(10deg) rotateY(-6deg) translateY(-4px);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, white 60%, transparent) inset,
+      0 22px 36px -18px color-mix(in srgb, var(--primary) 65%, transparent);
+  }
+  .tile:hover .layer1 { transform: translate3d(-18%, 2%, 10px) rotate(-14deg); }
+  .tile:hover .layer2 { transform: translate3d(18%, 2%, 20px) rotate(14deg); }
+  .tile:hover .layer3 { transform: translate3d(0, -8%, 46px) scale(1.04); }
+}
+.tile:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* The offers tile: the store colour itself, so it reads as the first stop. */
+.tileOffer {
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, white 22%, transparent), transparent 70%),
+    var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+.tileOffer .count {
+  background: color-mix(in srgb, white 22%, transparent);
+  color: var(--primary-foreground);
+}
+
+@keyframes tileIn {
+  from { opacity: 0; transform: rotateX(-55deg) translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Three photos of the section, fanned like plates on a counter. */
+.stack {
+  position: relative;
+  height: 6.5rem;
+  margin-bottom: 0.6rem;
+  transform-style: preserve-3d;
+}
+.layer {
+  position: absolute;
+  inset-inline: 18%;
+  top: 6%;
+  bottom: 0;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  background: var(--surface-muted);
+  box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.45);
+  border: 2px solid var(--surface);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.layer img { width: 100%; height: 100%; object-fit: cover; }
+.layer1 { transform: translate3d(-12%, 4%, 0) rotate(-9deg); }
+.layer2 { transform: translate3d(12%, 4%, 10px) rotate(9deg); }
+.layer3 { transform: translate3d(0, 0, 30px); }
+
+.count {
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+}
+
+/* ===== The sticky section rail ===== */
+.rail {
+  position: sticky;
+  z-index: 30;
+  top: var(--menu-top, 0px);
+}
+.rail::-webkit-scrollbar { display: none; }
+.chip {
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+.chipOffer {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+.chipActive {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -8px var(--primary);
+}
+
+/* ===== Section header ===== */
+.sectionHead {
+  perspective: 600px;
+}
+.sectionTitle {
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+@supports (animation-timeline: view()) {
+  .sectionTitle {
+    animation: flipUp linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+@keyframes flipUp {
+  from { opacity: 0; transform: rotateX(70deg); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ===== Item cards ===== */
+.card {
+  position: relative;
+  perspective: 700px;
+  -webkit-tap-highlight-color: transparent;
+}
+.cardInner {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+}
+/* The pointer tilt — only where there is a pointer, so 120 cards on a phone
+   are not each promoted to a 3D layer. */
+@media (hover: hover) {
+  .cardInner {
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+}
+.card:active .cardInner { transform: scale(0.98) rotateX(4deg); }
+@media (hover: hover) {
+  .card:hover .cardInner {
+    box-shadow: 0 18px 30px -20px color-mix(in srgb, var(--primary) 70%, transparent);
+  }
+  .card:hover .photo { transform: translateZ(28px) scale(1.04); }
+}
+.photo {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 10px 18px -12px rgb(0 0 0 / 0.55);
+}
+.offerBadge {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 4px 10px -4px var(--primary);
+}
+.inOrder {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 1px var(--primary), 0 12px 24px -18px var(--primary);
+}
+.plus {
+  box-shadow: 0 6px 12px -6px var(--primary), 0 -2px 0 rgb(0 0 0 / 0.18) inset;
+  transition: transform 0.15s;
+}
+.plus:active { transform: translateY(1px) scale(0.94); }
+
+/* ===== Item sheet ===== */
+.hero {
+  perspective: 800px;
+}
+.heroImg {
+  animation: floatIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: 0 24px 40px -24px rgb(0 0 0 / 0.6);
+}
+@keyframes floatIn {
+  from { opacity: 0; transform: rotateX(25deg) translateY(16px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.preset {
+  transition: transform 0.15s, background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.presetOn {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+  box-shadow: 0 8px 16px -10px var(--primary), 0 -2px 0 rgb(0 0 0 / 0.18) inset;
+  transform: translateY(-1px);
+}
+
+/* ===== Basket bar ===== */
+.bar {
+  animation: barIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes barIn {
+  from { opacity: 0; transform: translateY(24px) rotateX(30deg); }
+  to { opacity: 1; transform: none; }
+}
+.basket3d {
+  transform-style: preserve-3d;
+}
+.bump {
+  animation: bump 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes bump {
+  0% { transform: scale(1) rotateY(0); }
+  40% { transform: scale(1.25) rotateY(180deg); }
+  100% { transform: scale(1) rotateY(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .bar, .heroImg, .sectionTitle, .bump { animation: none !important; }
+  .tile, .layer, .cardInner, .photo, .preset, .chip { transition: none !important; }
+  .tile:hover, .tile:active, .card:active .cardInner { transform: none; }
+}
