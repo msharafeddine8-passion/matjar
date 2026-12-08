@@ -203,6 +203,7 @@ export function StoreProductsSection({
                 delivery={store.acceptsDelivery !== false}
                 pickup={store.acceptsPickup !== false}
                 account={viewer}
+                lbpRate={store.pricesInLbp ? lbpRate : 0}
               />
             </div>
           ) : surface === "order" && checkout ? (

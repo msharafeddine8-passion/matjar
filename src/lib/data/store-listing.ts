@@ -66,13 +66,16 @@ export async function readStoreListing(
   const facts = resolveListing({ ownerId, listingMode: row?.listing_mode });
   const setting =
     (lbpRow as unknown as { prices_in_lbp: boolean | null } | null)?.prices_in_lbp === true;
+  const pageKind = await readPageKind(supabase, storeId);
   return {
     ...facts,
     dataSource: row?.data_source ?? null,
     sourceUrl: row?.source_url ?? null,
-    pricesInLbp: facts.showcase && setting,
+    // A WhatsApp menu (page_kind 'menu') never reaches checkout either — the
+    // order is a message the shop prices itself — so it may show lira too.
+    pricesInLbp: setting && (facts.showcase || pageKind === "menu"),
     pricesInLbpSetting: setting,
-    pageKind: await readPageKind(supabase, storeId),
+    pageKind,
   };
 }
 

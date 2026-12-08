@@ -18,7 +18,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MessageCircle, Minus, Pencil, Plus, Search, ShoppingBasket, Trash2, X } from "lucide-react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { formatUsd } from "@/lib/currency";
+import { formatLbpPrice, formatUsd } from "@/lib/currency";
 import { cartKey, notifyCartChange } from "@/lib/store-cart";
 import type { CheckoutViewer } from "@/lib/checkout";
 import { createClient } from "@/lib/supabase/client";
@@ -112,8 +112,19 @@ export type MenuOrderStrings = {
 
 const UNSECTIONED = "__other";
 const OFFERS = "__offers";
-const money = (n: number) => formatUsd(n, { fixed: true });
-const shownPrice = (n: number) => formatUsd(n, { cents: true });
+// A menu priced in lira (stores.prices_in_lbp) shows every amount — prices,
+// lines, total and the WhatsApp message — in lira rounded to 1,000, the way
+// the shop's own printed menu reads. Without a rate it stays in dollars.
+function priceFormatters(lbpRate: number) {
+  if (lbpRate > 0) {
+    const lira = (n: number) => formatLbpPrice(n, lbpRate, "ar") || formatUsd(n, { cents: true });
+    return { money: lira, shownPrice: lira };
+  }
+  return {
+    money: (n: number) => formatUsd(n, { fixed: true }),
+    shownPrice: (n: number) => formatUsd(n, { cents: true }),
+  };
+}
 const WA_GREEN = "#15803d";
 
 export function MenuOrder({
@@ -126,6 +137,7 @@ export function MenuOrder({
   delivery = true,
   pickup = true,
   account,
+  lbpRate = 0,
 }: {
   storeId: string;
   storeName: string;
@@ -138,7 +150,10 @@ export function MenuOrder({
   pickup?: boolean;
   /** The signed-in customer's saved addresses, to fill the form for them. */
   account?: CheckoutViewer;
+  /** USD→LBP rate when the store prices in lira; 0 shows dollars. */
+  lbpRate?: number;
 }) {
+  const { money, shownPrice } = useMemo(() => priceFormatters(lbpRate), [lbpRate]);
   const rootRef = useRef<HTMLDivElement>(null);
   const words = useMemo(
     () => ({ gram: t.gram, kilo: t.kilo, halfKilo: t.halfKilo }),
