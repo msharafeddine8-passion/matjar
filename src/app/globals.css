@@ -713,6 +713,81 @@ select:focus-visible,
   letter-spacing: 0.24em;
 }
 
+/* — heritage: an old Levantine house. Parchment page with a faint brass
+   girih lattice, coffee ink, Ruqaa headings, gold double frames. Unlike the
+   other themes it pins its own palette in BOTH color schemes: the paper is
+   the look, so a dark-mode visitor still gets the parchment (the tokens are
+   set on the wrapper, which beats :root's dark values for everything inside).
+   The merchant's accent still arrives as --primary via the inline style. — */
+[data-sf="heritage"] {
+  color-scheme: light;
+  --background: #f3e7cf;
+  --surface: #fbf4e4;
+  --surface-muted: #efe1c4;
+  --foreground: #3a2414;
+  --muted-foreground: #6f5238;
+  --border: #dcc69c;
+  --border-strong: #8f6f45;
+  --accent: #9a6b1f;
+  --accent-soft: #f3e2b8;
+  --hg-gold: #b8893a;
+  --hg-gold-soft: color-mix(in srgb, #b8893a 35%, transparent);
+  --font-display: var(--font-ruqaa);
+  color: var(--foreground);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 250 235 / 0.65), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23b8893a' stroke-opacity='.16' stroke-width='1'%3E%3Cpath d='M36 6l8.5 21.5L66 36l-21.5 8.5L36 66l-8.5-21.5L6 36l21.5-8.5z'/%3E%3Cpath d='M36 18l5 13 13 5-13 5-5 13-5-13-13-5 13-5z'/%3E%3Ccircle cx='36' cy='36' r='3'/%3E%3Cpath d='M0 0l10 10M72 0L62 10M0 72l10-10M72 72L62 62'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, 72px 72px;
+}
+[data-sf="heritage"] h1,
+[data-sf="heritage"] h2,
+[data-sf="heritage"] h3 {
+  letter-spacing: 0;
+  font-weight: 700;
+}
+[data-sf="heritage"] .sf-announce {
+  background: linear-gradient(180deg, #4a2c17, #3a2212);
+  color: #f3dfb0;
+  border-block: 2px solid var(--hg-gold);
+  box-shadow: inset 0 3px 0 -1px #3a2212, inset 0 4px 0 -1px var(--hg-gold-soft);
+}
+[data-sf="heritage"] .sf-announce-p {
+  font-weight: 700;
+}
+[data-sf="heritage"] .sf-announce-p::before,
+[data-sf="heritage"] .sf-announce-p::after {
+  content: "✦";
+  color: var(--hg-gold);
+  font-size: 0.7rem;
+}
+/* The name card reads as a framed sign: a gold hairline, an inner gold rule
+   (the double frame of the shop's own posters), parchment inside. */
+[data-sf="heritage"] .sf-head {
+  border-radius: 1.1rem;
+  border: 1px solid var(--hg-gold);
+  background: linear-gradient(180deg, #fffaf0, var(--surface));
+  box-shadow:
+    inset 0 0 0 5px var(--surface),
+    inset 0 0 0 6px var(--hg-gold-soft),
+    0 18px 36px -22px rgb(58 36 20 / 0.55);
+}
+[data-sf="heritage"] .sf-head h1 {
+  color: var(--primary);
+  font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem);
+  line-height: 1.25;
+}
+[data-sf="heritage"] .sf-logo {
+  border-radius: 999px;
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 4.5px var(--hg-gold), 0 10px 20px -10px rgb(58 36 20 / 0.6);
+  --tw-ring-shadow: 0 0 #0000;
+}
+[data-sf="heritage"] .sf-card {
+  border-radius: 1rem;
+  border-color: var(--hg-gold-soft);
+  box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--hg-gold-soft);
+}
+
 /* Leaflet ships its zoom buttons at 30x30, which is the only pair of controls
    on a store page that a thumb cannot reliably hit. They are third-party DOM,
    so the size is corrected here rather than by wrapping the map. 44px is the

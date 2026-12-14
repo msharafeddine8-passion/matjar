@@ -2047,7 +2047,8 @@
       "minimal": { "name": "Minimal", "desc": "Clean editorial — sharp corners, black & white" },
       "warm": { "name": "Warm", "desc": "Food & crafts — rounded, appetizing coral" },
       "bold": { "name": "Bold", "desc": "Street — thick borders, hard shadows" },
-      "luxe": { "name": "Luxe", "desc": "Maison — serif type, antique gold" }
+      "luxe": { "name": "Luxe", "desc": "Maison — serif type, antique gold" },
+      "heritage": { "name": "Heritage", "desc": "Old Levantine house — Ruqaa script, arches, gold on parchment" }
     },
     "announcement": "Announcement bar (optional)",
     "announcementPlaceholder": "e.g. Eid sale! 20% off through the weekend 🎉",

@@ -1,5 +1,6 @@
 import { cache, Fragment } from "react";
 import { notFound } from "next/navigation";
+import { Aref_Ruqaa } from "next/font/google";
 import { MapPin, Megaphone, Wallet } from "lucide-react";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -103,6 +104,17 @@ import { StoreClaimCard } from "@/components/store/store-claim-card";
 import { StoreContactActions } from "@/components/store/store-contact-actions";
 import { supportWaLink } from "@/lib/support";
 import { SINGLE_PAGE_SECTIONS, pageKindLayout } from "@/lib/page-kind";
+
+// The heritage theme's display face (Ruqaa). Only its @font-face ships with
+// the store page; the browser fetches the file only where a heritage store
+// uses it, so preload stays off.
+const ruqaa = Aref_Ruqaa({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "700"],
+  variable: "--font-ruqaa",
+  preload: false,
+  display: "swap",
+});
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -1191,7 +1203,7 @@ export default async function StorePage({
     <div
       // Extra bottom room below lg only when the sticky CTA is there to cover
       // it — the tab bar's own clearance is already in the site layout.
-      className={stickyCta ? "pb-32 lg:pb-16" : "pb-16"}
+      className={`${stickyCta ? "pb-32 lg:pb-16" : "pb-16"} ${sf.key === "heritage" ? ruqaa.variable : ""}`}
       data-sf={sf.key}
       style={accentStyle(sf.accent) as React.CSSProperties | undefined}
     >

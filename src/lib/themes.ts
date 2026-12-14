@@ -16,7 +16,8 @@ export type StorefrontTheme =
   | "minimal"
   | "warm"
   | "bold"
-  | "luxe";
+  | "luxe"
+  | "heritage";
 
 export type HeroVariant = "cover" | "slim" | "poster" | "band";
 
@@ -26,6 +27,7 @@ export const THEME_KEYS: StorefrontTheme[] = [
   "warm",
   "bold",
   "luxe",
+  "heritage",
 ];
 
 export const THEMES: Record<
@@ -71,6 +73,15 @@ export const THEMES: Record<
     layout: "showcase",
     hero: "band",
     swatches: ["#a67c28", "#faf7f0", "#241f18"],
+  },
+  // heritage: an old Levantine house — coffee brown, parchment, brass gold,
+  // Ruqaa headings, arched photo frames. Always a light parchment page, even
+  // in dark mode: the look IS the paper (globals.css [data-sf="heritage"]).
+  heritage: {
+    accent: "#6b4423", // roasted-coffee brown
+    layout: "menu",
+    hero: "cover",
+    swatches: ["#6b4423", "#b8893a", "#f3e7cf"],
   },
 };
 

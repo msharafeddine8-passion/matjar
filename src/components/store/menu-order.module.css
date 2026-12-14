@@ -240,6 +240,109 @@
   100% { transform: scale(1) rotateY(360deg); }
 }
 
+/* ===== Heritage storefront theme (themes.ts "heritage") =====
+   An old Levantine house: calligraphic headings flanked by brass stars,
+   photos framed in arches like the windows of a liwan, gold double rules. */
+:global([data-sf="heritage"]) .title {
+  font-family: var(--font-ruqaa), var(--font-tajawal), serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.4;
+  color: var(--primary);
+  text-shadow: 0 1px 0 #fff8e8, 0 3px 10px rgb(58 36 20 / 0.18);
+}
+:global([data-sf="heritage"]) .title::before,
+:global([data-sf="heritage"]) .title::after {
+  content: "۞";
+  display: inline-block;
+  margin-inline: 0.5em;
+  font-size: 0.55em;
+  vertical-align: middle;
+  color: var(--hg-gold);
+  text-shadow: none;
+}
+:global([data-sf="heritage"]) .tile {
+  border-radius: 999px 999px 1rem 1rem;
+  padding-top: 1rem;
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgb(255 250 235 / 0.9), transparent 70%),
+    var(--surface);
+  border: 1px solid var(--hg-gold);
+  box-shadow:
+    inset 0 0 0 4px var(--surface),
+    inset 0 0 0 5px var(--hg-gold-soft),
+    0 14px 26px -16px rgb(58 36 20 / 0.6);
+}
+:global([data-sf="heritage"]) .tileOffer {
+  background: linear-gradient(180deg, #5a361c, #3e2413);
+  color: #f6e4bb;
+  box-shadow:
+    inset 0 0 0 4px #4b2d17,
+    inset 0 0 0 5px var(--hg-gold),
+    0 14px 26px -16px rgb(58 36 20 / 0.7);
+}
+:global([data-sf="heritage"]) .layer {
+  border-radius: 999px 999px 0.6rem 0.6rem;
+  border: 2px solid #fffaf0;
+  box-shadow: 0 0 0 1px var(--hg-gold), 0 10px 18px -8px rgb(58 36 20 / 0.55);
+}
+:global([data-sf="heritage"]) .count {
+  background: color-mix(in srgb, var(--hg-gold) 18%, transparent);
+  color: var(--primary);
+}
+:global([data-sf="heritage"]) .tileOffer .count {
+  background: color-mix(in srgb, var(--hg-gold) 30%, transparent);
+  color: #f6e4bb;
+}
+:global([data-sf="heritage"]) .rail {
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+  border-color: var(--hg-gold-soft);
+}
+:global([data-sf="heritage"]) .chip {
+  box-shadow: inset 0 0 0 1px var(--hg-gold-soft);
+}
+:global([data-sf="heritage"]) .chipActive {
+  box-shadow: inset 0 0 0 1px var(--hg-gold), 0 6px 14px -8px var(--primary);
+}
+:global([data-sf="heritage"]) .sectionHead {
+  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  text-align: center;
+}
+:global([data-sf="heritage"]) .sectionTitle {
+  font-family: var(--font-ruqaa), var(--font-tajawal), serif;
+  font-weight: 700;
+  font-size: 1.9rem;
+  line-height: 1.4;
+  color: var(--primary);
+  padding-inline: 2.2rem;
+  background:
+    linear-gradient(var(--hg-gold), var(--hg-gold)) left 50% / 1.6rem 1px no-repeat,
+    linear-gradient(var(--hg-gold), var(--hg-gold)) right 50% / 1.6rem 1px no-repeat;
+}
+:global([data-sf="heritage"]) .cardInner {
+  border-color: var(--hg-gold-soft) !important;
+  background: linear-gradient(180deg, #fffaf0, var(--surface)) !important;
+  box-shadow: inset 0 0 0 3px #fffaf0, inset 0 0 0 4px color-mix(in srgb, var(--hg-gold) 22%, transparent);
+}
+:global([data-sf="heritage"]) .photo {
+  border-radius: 999px 999px 0.55rem 0.55rem !important;
+  box-shadow: 0 0 0 1.5px #fffaf0, 0 0 0 2.5px var(--hg-gold), 0 10px 18px -12px rgb(58 36 20 / 0.6);
+}
+:global([data-sf="heritage"]) .inOrder {
+  border-color: var(--hg-gold) !important;
+  box-shadow: inset 0 0 0 3px #fffaf0, inset 0 0 0 4px var(--hg-gold), 0 12px 24px -18px var(--primary);
+}
+:global([data-sf="heritage"]) .plus {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--hg-gold), 0 6px 12px -6px var(--primary);
+}
+:global([data-sf="heritage"]) .bar {
+  border-color: var(--hg-gold) !important;
+  background: color-mix(in srgb, #fbf4e4 96%, transparent) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tile, .bar, .heroImg, .sectionTitle, .bump { animation: none !important; }
   .tile, .layer, .cardInner, .photo, .preset, .chip { transition: none !important; }
